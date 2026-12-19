@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Triviya Rithi</title>
+<style>
+:root{--p:#6c4cf1;--p2:#8e6bff;--ok:#1fae6b;--bad:#ef4b5f;--ink:#26214a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,Roboto,sans-serif;color:var(--ink)}
+body{background:linear-gradient(160deg,#4a2fd1,#e0449b);overflow:hidden}
+.scr{display:none;position:absolute;inset:0;padding:16px;overflow-y:auto;flex-direction:column;align-items:center}
+.scr.on{display:flex}
+.card{background:#fff;border-radius:24px;padding:18px;width:100%;max-width:480px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:12px}
+h1{color:#fff;margin:4px 0 0;font-size:36px;text-align:center;letter-spacing:.5px}
+h2{margin:0 0 10px;text-align:center}
+.sub{color:#fff;opacity:.9;text-align:center;margin:4px 0 14px}
+.logo{font-size:60px;text-align:center;margin-top:8px}
+button{font:inherit;border:0;cursor:pointer}
+.btn{display:block;width:100%;padding:15px;margin:10px 0;border-radius:18px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--p),var(--p2));box-shadow:0 4px 0 #3f2bb0}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #3f2bb0}
+.btn.alt{background:linear-gradient(90deg,#ff8a3d,#ff5c7a);box-shadow:0 4px 0 #c24a5c}
+.btn.g{background:#eee;color:var(--ink);box-shadow:0 4px 0 #ccc}
+input{font:inherit;width:100%;padding:13px;border-radius:14px;border:2px solid #ddd;font-size:18px;text-align:center;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chip{padding:10px 14px;border-radius:999px;background:#eee;font-weight:600;color:var(--ink)}
+.chip.on{background:var(--p);color:#fff}
+.hud{width:100%;max-width:480px;display:flex;justify-content:space-between;color:#fff;font-weight:800;font-size:22px;margin-bottom:6px}
+.opp{color:#fff;font-weight:600;min-height:22px;margin-bottom:6px;text-align:center}
+.barw{width:100%;max-width:480px;height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.bar{height:100%;width:100%;background:#ffd84d}
+.qn{font-size:14px;color:#777;font-weight:700;margin-bottom:6px}
+.qt{font-size:23px;font-weight:700;line-height:1.3;min-height:90px;display:flex;align-items:center}
+.opts{width:100%;max-width:480px}
+.opt{display:block;width:100%;text-align:left;padding:15px;margin:9px 0;border-radius:16px;font-size:19px;font-weight:600;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.opt.ok{background:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);color:#fff}
+.big{font-size:56px;font-weight:900;text-align:center;color:var(--p)}
+.row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #eee;font-weight:600}
+.ip{font-size:34px;font-weight:900;text-align:center;color:var(--p);letter-spacing:1px;margin:10px 0}
+.msg{text-align:center;color:#555;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;max-width:85%;text-align:center;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="home" class="scr on">
+  <div class="logo">🧠</div>
+  <h1>Triviya Rithi</h1>
+  <div class="sub">Think fast. Play smart!</div>
+  <div class="card">
+    <input id="name" maxlength="14" placeholder="Your name" autocomplete="off">
+    <button class="btn" onclick="goSolo()">⏱️ Play Alone (10 min)</button>
+    <button class="btn alt" onclick="goFriend()">🤝 Play with a Friend (WiFi)</button>
+    <button class="btn g" onclick="goScores()">🏆 High Scores</button>
+    <div class="msg" id="status"></div>
+  </div>
+</div>
+
+<div id="solo" class="scr">
+  <div class="card">
+    <h2>Choose a subject</h2>
+    <div class="chips" id="chips"></div>
+    <div class="msg">Answer as many questions as you can in 10 minutes.<br>Each correct answer = 10 points.</div>
+    <button class="btn" onclick="startSolo()">Start! 🚀</button>
+    <button class="btn g" onclick="leave()">Back</button>
+  </div>
+</div>
+
+<div id="friend" class="scr">
+  <div class="card">
+    <h2>Play with a friend</h2>
+    <div class="msg">Both phones must be on the <b>same WiFi</b>.</div>
+    <button class="btn" onclick="goHost()">🏠 I will host the game</button>
+    <button class="btn alt" onclick="goJoin()">🔗 Join a friend's game</button>
+    <button class="btn g" onclick="leave()">Back</button>
+  </div>
+</div>
+
+<div id="host" class="scr">
+  <div class="card">
+    <h2>Waiting for your friend…</h2>
+    <div class="msg">On your friend's phone choose <b>Join</b> and type this code:</div>
+    <div class="ip" id="ip">…</div>
+    <div class="msg" id="hostMsg"></div>
+    <button class="btn g" onclick="leave()">Cancel</button>
+  </div>
+</div>
+
+<div id="join" class="scr">
+  <div class="card">
+    <h2>Join a game</h2>
+    <div class="msg">Type the code shown on your friend's phone</div>
+    <input id="ipin" inputmode="decimal" placeholder="e.g. 192.168.1.5">
+    <button class="btn alt" onclick="doJoin()">Connect</button>
+    <div class="msg" id="joinMsg"></div>
+    <button class="btn g" onclick="leave()">Cancel</button>
+  </div>
+</div>
+
+<div id="game" class="scr">
+  <div class="hud"><span id="t">⏱ 10:00</span><span id="s">⭐ 0</span></div>
+  <div class="opp" id="opp"></div>
+  <div class="barw"><div class="bar" id="bar"></div></div>
+  <div class="card" style="margin-bottom:6px"><div class="qn" id="qn"></div><div class="qt" id="qt"></div></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<div id="res" class="scr">
+  <div class="card">
+    <h2 id="rTitle"></h2>
+    <div class="big" id="rBig"></div>
+    <div class="msg" id="rInfo"></div>
+    <button class="btn" id="rAgain" onclick="againBtn()">Play again 🔁</button>
+    <button class="btn g" onclick="leave()">Home</button>
+  </div>
+</div>
+
+<div id="scores" class="scr">
+  <div class="card">
+    <h2>🏆 High Scores</h2>
+    <div id="slist"></div>
+    <button class="btn g" onclick="leave()">Back</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== SETTINGS =====
+// Put your Google Drive file ID here (see setup guide). Leave as is to use the questions built into the app.
+const BANK_URL = "https://drive.google.com/uc?export=download&id=1ykq8yTEq3a3uQFaH1q8tU6FNun2hRkqy";
+const PORT = 45454, SOLO_MS = 600000, PVP_N = 15, PVP_Q_MS = 20000;
+// ====================
+const CATS = {all:'🌈 Everything', math:'➗ Maths', science:'🔬 Science', iq:'🧩 IQ Puzzles', world:'🌍 World & GK'};
+const $ = id => document.getElementById(id);
+const NAT = (typeof Native !== 'undefined') ? Native : null;
+let bank = [], byId = {}, cur = 'home', G = null, isHost = false, peer = 'Friend', connected = false, cat = 'all', backArm = 0, lastKind = 'solo';
+
+function show(id){ document.querySelectorAll('.scr').forEach(e => e.classList.remove('on')); $(id).classList.add('on'); cur = id; }
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 2400); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function myName(){ return ($('name').value.trim() || 'Player').slice(0,14); }
+function sendNet(o){ if(NAT) NAT.send(JSON.stringify(o)); }
+function fmt(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+function loadText(t){
+  try{
+    const d = JSON.parse(t), qs = d.questions || d;
+    if(Array.isArray(qs) && qs.length >= 10){ bank = qs; byId = {}; qs.forEach(q => byId[q.i] = q); return true; }
+  }catch(e){}
+  return false;
+}
+function home(){ $('status').textContent = bank.length ? '📚 ' + bank.length + ' questions ready' : '⚠️ No questions found'; }
+
+// ===== navigation =====
+function leave(){
+  if(NAT) NAT.stop();
+  connected = false;
+  if(G && G.timer) clearInterval(G.timer);
+  G = null;
+  show('home'); home();
+}
+function goSolo(){
+  if(!bank.length){ toast('No questions loaded'); return; }
+  const c = $('chips'); c.innerHTML = '';
+  Object.keys(CATS).forEach(k => {
+    const b = document.createElement('button'); b.className = 'chip' + (k===cat?' on':''); b.textContent = CATS[k];
+    b.onclick = () => { cat = k; goSolo(); }; c.appendChild(b);
+  });
+  show('solo');
+}
+function goFriend(){
+  if(!NAT){ toast('WiFi play works only in the Android app'); return; }
+  show('friend');
+}
+function goHost(){ isHost = true; peer = 'Friend'; $('ip').textContent = '…'; $('hostMsg').textContent = ''; show('host'); NAT.host(PORT); }
+function goJoin(){ isHost = false; peer = 'Friend'; $('joinMsg').textContent = ''; show('join'); }
+function doJoin(){
+  const ip = $('ipin').value.trim();
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ toast('Type the code like 192.168.1.5'); return; }
+  $('joinMsg').textContent = 'Connecting…'; NAT.join(ip, PORT);
+}
+function goScores(){
+  const l = JSON.parse(localStorage.getItem('tr_scores') || '[]'), box = $('slist'); box.innerHTML = '';
+  if(!l.length){ box.innerHTML = '<div class="msg">No scores yet. Play a game!</div>'; }
+  l.forEach((x,i) => {
+    const r = document.createElement('div'); r.className = 'row';
+    const a = document.createElement('span'); a.textContent = (i+1) + '. ' + x.n + '  (' + x.c + ' right)';
+    const b = document.createElement('span'); b.textContent = x.s; r.appendChild(a); r.appendChild(b); box.appendChild(r);
+  });
+  show('scores');
+}
+
+// ===== game core =====
+function startGame(kind, list){
+  lastKind = kind;
+  G = {kind, list, i:0, score:0, right:0, total:0, ms:0, qStart:0, qEnd:0, locked:false, fin:false, oppFin:null, endAt: Date.now()+SOLO_MS, timer:null, oppScore:0, oppDone:0};
+  show('game'); $('opp').textContent = kind==='pvp' ? ('👤 ' + peer + ': 0') : '';
+  drawScore(); nextQ(); G.timer = setInterval(tick, 200);
+}
+function drawScore(){ $('s').textContent = '⭐ ' + G.score; if(G.kind==='pvp') $('opp').textContent = '👤 ' + peer + ': ' + G.oppScore + '  (Q ' + G.oppDone + '/' + G.list.length + ')'; }
+function tick(){
+  if(!G || G.fin) return;
+  const now = Date.now();
+  if(G.kind === 'solo'){
+    const left = G.endAt - now; $('t').textContent = '⏱ ' + fmt(left); $('bar').style.width = Math.max(0, left/SOLO_MS*100) + '%';
+    if(left <= 0) endSolo();
+  } else if(!G.locked){
+    const left = G.qEnd - now; $('t').textContent = '⏱ ' + Math.ceil(Math.max(0,left)/1000) + 's'; $('bar').style.width = Math.max(0, left/PVP_Q_MS*100) + '%';
+    if(left <= 0) answer(-1);
+  }
+}
+function nextQ(){
+  if(G.i >= G.list.length){ if(G.kind==='solo'){ shuffle(G.list); G.i = 0; } else { finishPvp(); return; } }
+  const q = G.list[G.i];
+  $('qn').textContent = G.kind==='solo' ? 'Question ' + (G.total+1) : 'Question ' + (G.i+1) + ' of ' + G.list.length;
+  $('qt').textContent = q.q;
+  const box = $('opts'); box.innerHTML = '';
+  q.o.forEach((t,k) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = t; b.onclick = () => answer(k); box.appendChild(b); });
+  G.locked = false; G.qStart = Date.now(); G.qEnd = G.qStart + PVP_Q_MS;
+}
+function answer(k){
+  const g = G; if(!g || g.locked || g.fin) return;
+  g.locked = true;
+  const q = g.list[g.i], bs = $('opts').children;
+  g.ms += Date.now() - g.qStart; g.total++;
+  if(k === q.a){ g.score += 10; g.right++; }
+  bs[q.a].classList.add('ok'); if(k >= 0 && k !== q.a) bs[k].classList.add('bad');
+  g.i++; drawScore();
+  if(g.kind === 'pvp') sendNet({t:'p', s:g.score, d:g.i});
+  setTimeout(() => { if(G !== g || g.fin) return; if(g.kind==='pvp' && g.i >= g.list.length) finishPvp(); else nextQ(); }, 750);
+}
+function endSolo(){
+  const g = G; g.fin = true; clearInterval(g.timer);
+  const l = JSON.parse(localStorage.getItem('tr_scores') || '[]'); const best = l.length ? l[0].s : 0;
+  l.push({n: myName(), s: g.score, c: g.right}); l.sort((a,b) => b.s - a.s); localStorage.setItem('tr_scores', JSON.stringify(l.slice(0,10)));
+  $('rTitle').textContent = g.score > best && g.score > 0 ? '🎉 New high score!' : "⏰ Time's up!";
+  $('rBig').textContent = g.score;
+  $('rInfo').textContent = g.right + ' correct out of ' + g.total + ' · Best score: ' + Math.max(best, g.score);
+  $('rAgain').style.display = 'block'; show('res');
+}
+
+// ===== PvP =====
+function startPvpHost(){
+  const ids = shuffle(bank.map(q => q.i)).slice(0, PVP_N);
+  sendNet({t:'start', ids}); beginPvp(ids);
+}
+function beginPvp(ids){
+  const list = ids.map(i => byId[i]);
+  if(list.some(x => !x)){ sendNet({t:'err'}); toast('Question banks differ. Open the app with internet once to update.'); leave(); return; }
+  startGame('pvp', list);
+}
+function finishPvp(){
+  const g = G; if(!g || g.fin) return; g.fin = true; clearInterval(g.timer);
+  sendNet({t:'fin', s:g.score, c:g.right, ms:g.ms});
+  if(g.oppFin) pvpResult(); else { $('qn').textContent = ''; $('qt').textContent = '⏳ Waiting for ' + peer + ' to finish…'; $('opts').innerHTML = ''; $('t').textContent = '✔ Done'; }
+}
+function pvpResult(){
+  const g = G, o = g.oppFin; let r;
+  if(g.score > o.s) r = 'win'; else if(g.score < o.s) r = 'lose'; else r = g.ms < o.ms ? 'win' : g.ms > o.ms ? 'lose' : 'draw';
+  $('rTitle').textContent = r==='win' ? '🏆 You won!' : r==='lose' ? '😅 ' + peer + ' won!' : '🤝 It is a draw!';
+  $('rBig').textContent = g.score + ' – ' + o.s;
+  $('rInfo').textContent = 'You: ' + g.right + ' correct · ' + peer + ': ' + o.c + ' correct' + (g.score===o.s ? ' (tie broken by speed)' : '');
+  $('rAgain').style.display = isHost ? 'block' : 'none';
+  if(!isHost) $('rInfo').textContent += '  —  Waiting for the host to start another round.';
+  show('res');
+}
+function againBtn(){
+  if(lastKind === 'solo') { goSolo(); return; }
+  if(isHost && connected) startPvpHost();
+}
+function onMsg(m){
+  if(m.t === 'hello'){ peer = String(m.n || 'Friend').slice(0,14); $('hostMsg').textContent = peer + ' joined!'; if(isHost && cur === 'host') startPvpHost(); }
+  else if(m.t === 'start'){ if(!isHost) beginPvp(m.ids || []); }
+  else if(m.t === 'p'){ if(G && G.kind==='pvp'){ G.oppScore = m.s; G.oppDone = m.d; drawScore(); } }
+  else if(m.t === 'fin'){ if(G && G.kind==='pvp'){ G.oppFin = m; if(G.fin) pvpResult(); } }
+  else if(m.t === 'err'){ toast('Your friend does not have the same questions. Update both apps.'); }
+}
+window.onNative = (ev, d) => {
+  if(ev === 'bank'){ if(d === 'ok' && !G && NAT && loadText(NAT.readBank())) home(); }
+  else if(ev === 'hosting'){ $('ip').textContent = d || 'Not on WiFi'; }
+  else if(ev === 'connected'){ connected = true; sendNet({t:'hello', n:myName()}); if(cur==='join') $('joinMsg').textContent = '✅ Connected! Waiting for the host to start…'; }
+  else if(ev === 'msg'){ try{ onMsg(JSON.parse(d)); }catch(e){} }
+  else if(ev === 'closed' || ev === 'error'){
+    const midGame = G && G.kind==='pvp' && !(G.fin && G.oppFin);
+    if(midGame){ toast(peer + ' left the game'); leave(); }
+    else if(!connected && (cur==='join' || cur==='host')){ $('joinMsg').textContent = ''; toast(cur==='join' ? "Couldn't connect. Same WiFi? Code right?" : 'Could not start hosting. Check WiFi.'); leave(); }
+    else if(cur === 'res' && lastKind === 'pvp'){ connected = false; $('rAgain').style.display = 'none'; }
+    else if(cur === 'host' || cur === 'join'){ toast('Connection lost'); leave(); }
+  }
+};
+window.onBack = () => {
+  if(cur === 'home'){ if(NAT) NAT.exit(); return; }
+  if(cur === 'game'){ if(Date.now() < backArm){ leave(); return; } backArm = Date.now() + 2000; toast('Press back again to quit the game'); return; }
+  leave();
+};
+
+// ===== start =====
+function startSolo(){
+  const pool = bank.filter(q => cat === 'all' || q.c === cat);
+  if(pool.length < 4){ toast('Not enough questions'); return; }
+  startGame('solo', shuffle(pool.slice()));
+}
+$('name').value = localStorage.getItem('tr_name') || '';
+$('name').addEventListener('input', () => localStorage.setItem('tr_name', $('name').value));
+if(NAT){
+  loadText(NAT.readBank());
+  if(BANK_URL.indexOf('PASTE_FILE_ID') < 0) NAT.fetchBank(BANK_URL);
+} else {
+  fetch('questions.json').then(r => r.text()).then(t => { loadText(t); home(); }).catch(() => home());
+}
+home();
+</script>
+</body>
+</html>
